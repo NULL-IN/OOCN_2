@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Ping Utility v2 – пінгування хостів та сканування мережі у стилі Cisco Packet Tracer. ДЗ №2 з предмету Організація комп. мереж." />
+  <title>Ping Utility v2 – ДЗ №2 | Організація комп. мереж</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #1e1e2e;
+      --surface: #181825;
+      --surface2: #313244;
+      --border: #45475a;
+      --text: #cdd6f4;
+      --subtext: #a6adc8;
+      --blue: #89b4fa;
+      --green: #a6e3a1;
+      --red: #f38ba8;
+      --mauve: #cba6f7;
+      --peach: #fab387;
+      --teal: #94e2d5;
+      --yellow: #f9e2af;
+      --font-mono: "Consolas", "Courier New", monospace;
+      --font-ui: "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* ── header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 32px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    header p {
+      font-size: .85rem;
+      color: var(--subtext);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: .75rem;
+      color: var(--mauve);
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+
+    /* ── nav ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--subtext);
+      text-decoration: none;
+      padding: 12px 16px;
+      font-size: .9rem;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+
+    /* ── main ── */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+
+    section {
+      margin-bottom: 52px;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 1rem;
+      color: var(--mauve);
+      margin: 22px 0 8px;
+    }
+
+    p {
+      color: var(--subtext);
+      margin-bottom: 10px;
+    }
+
+    /* ── terminal ── */
+    .terminal {
+      background: #0c0c0c;
+      border: 1px solid #555;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .terminal-bar {
+      background: #0078d7;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .terminal-title {
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .terminal-controls {
+      display: flex;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .terminal-controls span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 22px;
+      font-size: .7rem;
+      color: #fff;
+      cursor: default;
+      font-family: var(--font-mono);
+    }
+
+    .terminal-controls span:hover {
+      background: rgba(255, 255, 255, .15);
+    }
+
+    .terminal-controls .ctrl-close:hover {
+      background: #c42b1c;
+    }
+
+    .terminal pre {
+      font-family: var(--font-mono);
+      font-size: .88rem;
+      padding: 18px 20px;
+      overflow-x: auto;
+      line-height: 1.75;
+      color: #cccccc;
+    }
+
+    .terminal pre .cmd {
+      color: #ffffff;
+    }
+
+    .terminal pre .reply {
+      color: #3dd68c;
+    }
+
+    .terminal pre .scan {
+      color: #94e2d5;
+    }
+
+    .terminal pre .down {
+      color: #6c7086;
+    }
+
+    .terminal pre .stat {
+      color: #9cdcfe;
+    }
+
+    /* ── cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .card h4 {
+      font-size: .95rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: .82rem;
+      color: var(--subtext);
+      margin: 0;
+    }
+
+    /* ── feature list ── */
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--subtext);
+      font-size: .9rem;
+    }
+
+    .feature-list li .icon {
+      flex-shrink: 0;
+      width: 22px;
+      color: var(--green);
+      font-style: normal;
+    }
+
+    /* ── table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+      margin-top: 12px;
+    }
+
+    thead tr {
+      background: var(--surface2);
+    }
+
+    th,
+    td {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    td {
+      color: var(--subtext);
+    }
+
+    tr:nth-child(even) {
+      background: #1a1a29;
+    }
+
+    /* ── code block ── */
+    .code-block {
+      background: #11111b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: .85rem;
+      color: var(--text);
+      overflow-x: auto;
+      margin: 12px 0;
+      white-space: pre;
+      line-height: 1.7;
+    }
+
+    .code-block .c {
+      color: #6c7086;
+      font-style: italic;
+    }
+
+    .code-block .k {
+      color: var(--mauve);
+    }
+
+    .code-block .f {
+      color: var(--blue);
+    }
+
+    .code-block .s {
+      color: var(--green);
+    }
+
+    .code-block .n {
+      color: var(--peach);
+    }
+
+    /* ── tree ── */
+    .tree {
+      font-family: var(--font-mono);
+      font-size: .88rem;
+      background: #11111b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      line-height: 2;
+      color: var(--text);
+    }
+
+    .tree .folder {
+      color: var(--blue);
+    }
+
+    .tree .file-py {
+      color: var(--green);
+    }
+
+    .tree .file-ht {
+      color: var(--peach);
+    }
+
+    .tree .desc {
+      color: #6c7086;
+      font-size: .78rem;
+    }
+
+    /* ── compare ── */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .compare-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .compare-box h4 {
+      color: var(--blue);
+      margin-bottom: 10px;
+      font-size: .95rem;
+    }
+
+    .compare-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .compare-box ul li {
+      color: var(--subtext);
+      font-size: .88rem;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .compare-box ul li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--mauve);
+    }
+
+    /* ── footer ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: .8rem;
+      color: var(--subtext);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 24px 16px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .compare {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        padding: 8px 16px;
+      }
+
+      nav a {
+        padding: 10px 12px;
+        font-size: .85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Ping Utility v2 <span class="badge">ДЗ №2</span></h1>
+    <p>Дисципліна: Організація комп. мереж &nbsp;·&nbsp; Студент: Нагорний Ілля &nbsp;·&nbsp; РПЗ-24Б</p>
+  </header>
+
+  <nav>
+    <a href="#about" class="active">Про програму</a>
+    <a href="#new">Що нового</a>
+    <a href="#libraries">Бібліотеки</a>
+    <a href="#cli">CLI-версія</a>
+    <a href="#gui">GUI-версія</a>
+    <a href="#code">Код</a>
+    <a href="#files">Файли</a>
+  </nav>
+
+  <main>
+
+    <!-- ══ про програму ══════════════════════════════════════════════════ -->
+    <section id="about">
+      <h2>Про програму</h2>
+      <p>
+        Програма реалізує утиліту <strong style="color:var(--blue)">ping</strong> мовою Python,
+        яка імітує поведінку команди <code style="color:var(--peach)">ping</code> у середовищі
+        <strong>Cisco Packet Tracer</strong>. У версії <strong>v2</strong> додано режим
+        <strong style="color:var(--teal)">сканування мережі</strong> — пінгування всіх хостів
+        у заданому діапазоні або підмережі з відображенням затримки (RTT) для кожного.
+      </p>
+      <p>Програма доступна у двох варіантах: консольному (CLI) та графічному (GUI). Працює на <strong>Windows, Linux та
+          macOS</strong>.</p>
+
+      <h3>Що таке ping?</h3>
+      <p>
+        <strong>Ping</strong> – мережева утиліта для перевірки доступності хоста.
+        Вона надсилає пакети <strong>ICMP Echo Request</strong> на цільовий хост
+        та очікує відповіді <strong>ICMP Echo Reply</strong>. За часом відповіді
+        визначається затримка (<abbr title="Round Trip Time">RTT</abbr>) у мілісекундах.
+      </p>
+
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-title">Cisco Packet Tracer PC Command Line 1.0</span>
+          <div class="terminal-controls">
+            <span>─</span><span>□</span><span class="ctrl-close">✕</span>
+          </div>
+        </div>
+        <pre>
+<span class="cmd">C:\>ping 8.8.8.8</span>
+
+<span class="stat">Pinging 8.8.8.8 with 32 bytes of data:</span>
+
+<span class="reply">Reply from 8.8.8.8: bytes=32 time=14ms TTL=128</span>
+<span class="reply">Reply from 8.8.8.8: bytes=32 time=13ms TTL=128</span>
+<span class="reply">Reply from 8.8.8.8: bytes=32 time=14ms TTL=128</span>
+<span class="reply">Reply from 8.8.8.8: bytes=32 time=13ms TTL=128</span>
+
+<span class="stat">Ping statistics for 8.8.8.8:</span>
+<span class="stat">    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),</span>
+<span class="stat">Approximate round trip times in milli-seconds:</span>
+<span class="stat">    Minimum = 13ms, Maximum = 14ms, Average = 13ms</span>
+        </pre>
+      </div>
+    </section>
+
+    <!-- ══ що нового ══════════════════════════════════════════════════════ -->
+    <section id="new">
+      <h2>Що нового у v2</h2>
+      <p>Порівняно з першою версією (ДЗ №1) додано повноцінне сканування мережі з підтримкою трьох форматів вводу:</p>
+
+      <div class="compare">
+        <div class="compare-box">
+          <h4>v1 — Одиночний Ping</h4>
+          <ul>
+            <li>Пінгування одного хоста або IP</li>
+            <li>Вивід у стилі Cisco Packet Tracer</li>
+            <li>Статистика: Sent / Received / Lost / RTT</li>
+            <li>CLI та GUI версії</li>
+          </ul>
+        </div>
+        <div class="compare-box">
+          <h4>v2 — + Сканування мережі</h4>
+          <ul>
+            <li>Сканування підмережі: <code>192.168.1.0/24</code></li>
+            <li>Діапазон IP: <code>192.168.1.1-192.168.1.50</code></li>
+            <li>Маска окремо: <code>192.168.1.0 -m 255.255.255.0</code></li>
+            <li>Затримка (ms) для кожного активного хоста</li>
+            <li>Паралельне сканування (до 50 потоків)</li>
+            <li>Прогрес-бар у GUI</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Приклад сканування мережі (CLI)</h3>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-title">Командний рядок</span>
+          <div class="terminal-controls">
+            <span>─</span><span>□</span><span class="ctrl-close">✕</span>
+          </div>
+        </div>
+        <pre>
+<span class="cmd">C:\>scan 192.168.1.0/24</span>
+
+Сканування мережі 192.168.1.0/24 (маска: 255.255.255.0)
+Діапазон хостів: 192.168.1.1 – 192.168.1.254
+Всього хостів: 254
+
+<span class="stat">IP-адреса            Статус   Затримка</span>
+<span class="stat">----------------------------------------</span>
+<span class="reply">192.168.1.1          Up       1 мс</span>
+<span class="reply">192.168.1.2          Up       &lt;1 мс</span>
+<span class="down">192.168.1.3          Down     —</span>
+<span class="reply">192.168.1.100        Up       3 мс</span>
+<span class="down">192.168.1.101        Down     —</span>
+<span class="stat">----------------------------------------</span>
+
+Результат: знайдено 3 активних хостів з 254
+        </pre>
+      </div>
+
+      <h3>Підтримувані формати вводу</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Формат</th>
+            <th>Приклад</th>
+            <th>Опис</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CIDR</td>
+            <td><code>192.168.1.0/24</code></td>
+            <td>Стандартна нотація підмережі</td>
+          </tr>
+          <tr>
+            <td>Діапазон IP</td>
+            <td><code>192.168.1.1-192.168.1.50</code></td>
+            <td>Від першого до останнього IP</td>
+          </tr>
+          <tr>
+            <td>Мережа + маска</td>
+            <td><code>192.168.1.0 -m 255.255.255.0</code></td>
+            <td>CLI прапор <code>-m</code> або чекбокс у GUI</td>
+          </tr>
+          <tr>
+            <td>Без маски</td>
+            <td><code>192.168.1.0</code></td>
+            <td>Автоматично застосовується /24</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ══ бібліотеки ═════════════════════════════════════════════════════ -->
+    <section id="libraries">
+      <h2>Використані бібліотеки</h2>
+      <p>Усі бібліотеки є стандартними – pip не потрібен.</p>
+
+      <div class="cards">
+        <div class="card">
+          <h4>subprocess</h4>
+          <p>Запускає системну команду <code>ping</code> та зчитує її вивід у Python.</p>
+        </div>
+        <div class="card">
+          <h4>re</h4>
+          <p>Регулярні вирази для парсингу часу відповіді (<code>time=Xms</code>) з виводу ping.</p>
+        </div>
+        <div class="card">
+          <h4>threading</h4>
+          <p>Виконує ping у окремому потоці — GUI не блокується під час роботи.</p>
+        </div>
+        <div class="card">
+          <h4>concurrent.futures</h4>
+          <p><code>ThreadPoolExecutor</code> для паралельного сканування мережі (до 50 потоків).</p>
+        </div>
+        <div class="card">
+          <h4>ipaddress</h4>
+          <p>Парсинг CIDR-нотації, підмереж і діапазонів IPv4. Генерує список хостів.</p>
+        </div>
+        <div class="card">
+          <h4>tkinter</h4>
+          <p>Стандартна GUI-бібліотека Python. Вкладки, термінал, прогрес-бар, картки.</p>
+        </div>
+        <div class="card">
+          <h4>platform</h4>
+          <p>Визначає поточну ОС, щоб обрати правильні параметри команди ping.</p>
+        </div>
+        <div class="card">
+          <h4>sys</h4>
+          <p>Зчитує аргументи командного рядка для CLI-версії.</p>
+        </div>
+      </div>
+
+      <h3>Порівняльна таблиця</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Бібліотека</th>
+            <th>Тип</th>
+            <th>Призначення</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>subprocess</td>
+            <td>Стандартна</td>
+            <td>Виклик системного ping</td>
+          </tr>
+          <tr>
+            <td>re</td>
+            <td>Стандартна</td>
+            <td>Парсинг виводу</td>
+          </tr>
+          <tr>
+            <td>threading</td>
+            <td>Стандартна</td>
+            <td>Асинхронне виконання</td>
+          </tr>
+          <tr>
+            <td>concurrent.futures</td>
+            <td>Стандартна</td>
+            <td>Пул потоків для сканування</td>
+          </tr>
+          <tr>
+            <td>ipaddress</td>
+            <td>Стандартна</td>
+            <td>Робота з IP-адресами та підмережами</td>
+          </tr>
+          <tr>
+            <td>tkinter</td>
+            <td>Стандартна</td>
+            <td>Графічний інтерфейс</td>
+          </tr>
+          <tr>
+            <td>platform</td>
+            <td>Стандартна</td>
+            <td>Визначення ОС</td>
+          </tr>
+          <tr>
+            <td>sys</td>
+            <td>Стандартна</td>
+            <td>Аргументи CLI</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ══ CLI ════════════════════════════════════════════════════════════ -->
+    <section id="cli">
+      <h2>CLI-версія (ping_cli.py)</h2>
+      <p>
+        Консольна версія відтворює точний формат виводу Cisco Packet Tracer.
+        Підтримує одиночний <code>ping</code> та команду <code>scan</code> для сканування мережі.
+      </p>
+
+      <h3>Запуск</h3>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-title">Командний рядок</span>
+          <div class="terminal-controls">
+            <span>─</span><span>□</span><span class="ctrl-close">✕</span>
+          </div>
+        </div>
+        <pre>
+<span class="cmd">python ping_cli.py</span>
+
+Cisco Packet Tracer PC Command Line 1.0
+Команди: ping &lt;хост&gt; [-n &lt;к-сть&gt;] | scan &lt;мережа&gt; [-m &lt;маска&gt;] | exit
+
+<span class="cmd">C:\>ping 127.0.0.1</span>
+
+<span class="stat">Pinging 127.0.0.1 with 32 bytes of data:</span>
+<span class="reply">Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128</span>
+<span class="reply">Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128</span>
+<span class="reply">Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128</span>
+<span class="reply">Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128</span>
+
+<span class="stat">Ping statistics for 127.0.0.1:</span>
+<span class="stat">    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),</span>
+<span class="stat">Approximate round trip times in milli-seconds:</span>
+<span class="stat">    Minimum = 0ms, Maximum = 0ms, Average = 0ms</span>
+
+<span class="cmd">C:\>scan 192.168.1.0/24</span>
+<span class="scan">192.168.1.1          Up       1 мс</span>
+<span class="down">192.168.1.2          Down     —</span>
+<span class="scan">192.168.1.100        Up       &lt;1 мс</span>
+        </pre>
+      </div>
+
+      <h3>Скриншот програми</h3>
+      <img src="python_X62S7JpjoR.png" alt="Консольний вивід ping_cli.py"
+        style="max-width:100%;border-radius:6px;border:1px solid var(--border);margin:12px 0;" loading="lazy" />
+
+      <h3>Алгоритм роботи</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Крок</th>
+            <th>Дія</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Визначити ОС через <code>platform.system()</code></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Скласти команду: <code>ping -n 4 host</code> (Win) або <code>ping -c 4 host</code> (Unix)</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Запустити через <code>subprocess.Popen</code> і зчитати stdout</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Розпарсити кожен рядок регулярними виразами: час, статус</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Вивести статистику: Sent / Received / Lost, Min/Max/Avg</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><strong>(Scan)</strong> Побудувати список хостів з CIDR / діапазону / маски</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td><strong>(Scan)</strong> Паралельно пінгувати всі хости через ThreadPoolExecutor</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td><strong>(Scan)</strong> Вивести IP, статус (Up/Down) і затримку в мс</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ══ GUI ════════════════════════════════════════════════════════════ -->
+    <section id="gui">
+      <h2>GUI-версія (ping_gui.py)</h2>
+      <p>
+        Графічна версія на <strong>tkinter</strong>. Дві вкладки:
+        <strong style="color:var(--blue)">Ping</strong> — одиночне пінгування та
+        <strong style="color:var(--teal)">Сканування мережі</strong> — перевірка діапазону IP.
+      </p>
+
+      <h3>Вкладка «Ping»</h3>
+      <div class="cards">
+        <div class="card">
+          <h4>Потоки</h4>
+          <p>Пінгування у окремому потоці — GUI не блокується.</p>
+        </div>
+        <div class="card">
+          <h4>Кольоровий вивід</h4>
+          <p>Відповіді – зеленим, таймаути – червоним, заголовки – синім.</p>
+        </div>
+        <div class="card">
+          <h4>Картки статистики</h4>
+          <p>6 карток після завершення: Надіслано, Отримано, Втрачено, Мін/Макс/Сер.</p>
+        </div>
+        <div class="card">
+          <h4>Enter для пінгу</h4>
+          <p>Натискання Enter у полі IP запускає пінгування без кліку.</p>
+        </div>
+      </div>
+
+      <h3>Вкладка «Сканування мережі»</h3>
+      <div class="cards">
+        <div class="card">
+          <h4>Три формати</h4>
+          <p>CIDR, діапазон IP через <code>-</code>, або мережа + маска окремо.</p>
+        </div>
+        <div class="card">
+          <h4>Чекбокс маски</h4>
+          <p>Перемикач «Вказати маску окремо» вмикає поле для маски підмережі.</p>
+        </div>
+        <div class="card">
+          <h4>Прогрес-бар</h4>
+          <p>Відображає прогрес сканування в реальному часі (x/254).</p>
+        </div>
+        <div class="card">
+          <h4>Затримка (ms)</h4>
+          <p>Для кожного активного хоста відображається час відповіді в мс.</p>
+        </div>
+        <div class="card">
+          <h4>50 потоків</h4>
+          <p>Паралельне сканування — результати з'являються одразу.</p>
+        </div>
+        <div class="card">
+          <h4>Картки підсумку</h4>
+          <p>3 картки в кінці: Перевірено / Активних / Недоступних.</p>
+        </div>
+      </div>
+
+      <h3>Скриншот програми</h3>
+      <img src="python_M0v1bs4pS4.png" alt="Графічний інтерфейс ping_gui.py"
+        style="max-width:100%;border-radius:6px;border:1px solid var(--border);margin:12px 0;" loading="lazy" />
+    </section>
+
+    <!-- ══ код ════════════════════════════════════════════════════════════ -->
+    <section id="code">
+      <h2>Ключові фрагменти коду</h2>
+
+      <h3>Визначення ОС та виклик ping</h3>
+      <div class="code-block"><span class="c"># визначаємо параметри залежно від ос</span>
+        <span class="k">if</span> SYSTEM == <span class="s">"windows"</span>:
+        cmd = [<span class="s">"ping"</span>, <span class="s">"-n"</span>, str(count), host]
+        enc = <span class="s">"ascii"</span>
+        <span class="k">else</span>:
+        cmd = [<span class="s">"ping"</span>, <span class="s">"-c"</span>, str(count), host]
+        enc = <span class="s">"utf-8"</span>
+
+        process = subprocess.<span class="f">Popen</span>(cmd, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=<span class="k">True</span>, encoding=enc)
+      </div>
+
+      <h3>Побудова списку хостів (ipaddress)</h3>
+      <div class="code-block"><span class="c"># cidr нотація</span>
+        net = ipaddress.<span class="f">IPv4Network</span>(<span class="s">"192.168.1.0/24"</span>, strict=<span
+          class="k">False</span>)
+        hosts = list(net.<span class="f">hosts</span>()) <span class="c"># [192.168.1.1 … 192.168.1.254]</span>
+
+        <span class="c"># або діапазон через дефіс</span>
+        start = ipaddress.<span class="f">IPv4Address</span>(<span class="s">"192.168.1.1"</span>)
+        end = ipaddress.<span class="f">IPv4Address</span>(<span class="s">"192.168.1.50"</span>)
+        cur = start
+        <span class="k">while</span> cur &lt;= end:
+        hosts.<span class="f">append</span>(cur)
+        cur += <span class="n">1</span>
+      </div>
+
+      <h3>Паралельне сканування (ThreadPoolExecutor)</h3>
+      <div class="code-block"><span class="c"># пінгуємо всі хости паралельно, до 50 потоків</span>
+        <span class="k">with</span> ThreadPoolExecutor(max_workers=<span class="f">min</span>(<span class="n">50</span>,
+        len(hosts))) <span class="k">as</span> ex:
+        futures = {ex.<span class="f">submit</span>(check, h): h <span class="k">for</span> h <span class="k">in</span>
+        hosts}
+        <span class="k">for</span> f <span class="k">in</span> as_completed(futures):
+        <span class="k">pass</span> <span class="c"># результати виводяться у check()</span>
+      </div>
+
+      <h3>ping_once_ms — отримання затримки</h3>
+      <div class="code-block"><span class="k">def</span> <span class="f">ping_once_ms</span>(host):
+        <span class="c"># повертає час відповіді в мс або -1 якщо хост недоступний</span>
+        cmd = [<span class="s">"ping"</span>, <span class="s">"-n"</span>, <span class="s">"1"</span>, <span
+          class="s">"-w"</span>, <span class="s">"800"</span>, host] <span class="c"># windows</span>
+        r = subprocess.<span class="f">run</span>(cmd, stdout=subprocess.PIPE, timeout=<span class="n">4</span>)
+        <span class="k">if</span> r.returncode != <span class="n">0</span>:
+        <span class="k">return</span> <span class="n">-1</span>
+        m = re.<span class="f">search</span>(<span class="s">r"time[=&lt;]([\d.]+)\s*ms"</span>, r.stdout.lower())
+        <span class="k">return</span> <span class="f">round</span>(<span class="f">float</span>(m.<span
+          class="f">group</span>(<span class="n">1</span>))) <span class="k">if</span> m <span class="k">else</span>
+        <span class="n">0</span>
+      </div>
+    </section>
+
+    <!-- ══ файли ═══════════════════════════════════════════════════════════ -->
+    <section id="files">
+      <h2>Ієрархія файлів проекту</h2>
+      <div class="tree">
+        <span class="folder">ДЗ_2_Pingv2/</span><br>
+        ├── <span class="file-py">ping_cli.py</span>
+        <span class="desc">– консольна версія: ping + scan</span><br>
+        ├── <span class="file-py">ping_gui.py</span>
+        <span class="desc">– GUI версія (tkinter): дві вкладки</span><br>
+        ├── <span style="color:var(--subtext)">ієрархія + site url.txt</span>
+        <span class="desc">– ієрархія файлів з посиланням на сайт</span><br>
+        └── <span class="folder">site/</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file-ht">index.html</span>
+        <span class="desc">– цей сайт</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:var(--peach)">*.png</span>
+        <span class="desc">– скриншоти CLI та GUI версій</span>
+      </div>
+
+      <h3>Опис файлів</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Файл</th>
+            <th>Тип</th>
+            <th>Призначення</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ping_cli.py</td>
+            <td>Python</td>
+            <td>CLI-утиліта: одиночний ping + сканування мережі (CIDR, діапазон, маска)</td>
+          </tr>
+          <tr>
+            <td>ping_gui.py</td>
+            <td>Python</td>
+            <td>GUI-версія: вкладка Ping + вкладка Сканування мережі, прогрес-бар, картки</td>
+          </tr>
+          <tr>
+            <td>ієрархія + site url.txt</td>
+            <td>TXT</td>
+            <td>Ієрархія проекту та посилання на GitHub Pages</td>
+          </tr>
+          <tr>
+            <td>site/index.html</td>
+            <td>HTML/CSS</td>
+            <td>Сайт з описом v2: бібліотеки, нові можливості, приклади, код</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <footer>
+    Нагорний Ілля &nbsp;·&nbsp; РПЗ-24Б &nbsp;·&nbsp; Організація комп. мереж &nbsp;·&nbsp; ДЗ №2
+  </footer>
+
+  <script>
+    const sections = document.querySelectorAll("section[id]");
+    const navLinks = document.querySelectorAll("nav a");
+
+    window.addEventListener("scroll", () => {
+      let current = "";
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 80) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + current);
+      });
+    });
+  </script>
+
+</body>
+
+</html>
